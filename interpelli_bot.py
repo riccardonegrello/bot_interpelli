@@ -64,6 +64,19 @@ SITES = [
     },
     # Bologna: la categoria interpelli 2025-26 è ferma a maggio 2026 e per il 2026-27
     # non ne esiste una nuova (l'ufficio non pubblica più gli interpelli docenti sul sito).
+    # In parte la copre interpelloweb.it, piattaforma usata da varie scuole (anche bolognesi):
+    # elenca gli interpelli aperti di tutta Italia, qui filtrati sulle province vicine.
+    {
+        "name": "InterpelloWeb",
+        "type": "interpelloweb",
+        "page": "https://interpelloweb.it/interpelli-supplenze/",
+        "provinces": ["BOLOGNA", "MODENA", "FERRARA", "RAVENNA", "REGGIO", "FORL",
+                      "ROVIGO", "PADOVA", "VENEZIA", "MANTOVA", "VERONA", "VICENZA"],
+    },
+    # Non aggiunti (verificato a fine novembre 2026):
+    #  - Venezia: tabella "Interpelli supplenze" ferma al 06/10/2026
+    #  - Treviso: solo un elenco di link alle sezioni interpelli delle singole scuole
+    #  - Ravenna: solo interpelli DSGA/dirigenti
 ]
 
 # Classi di concorso che ti interessano.
@@ -81,6 +94,7 @@ EXCLUDE_PHRASES = ["educazione fisica"]
 TRUSTED_DOMAINS = [
     "gov.it", "edu.it", "istruzione.it",
     "spaggiari.eu", "madisoft.it", "argofamiglia.it", "portaleargo.it", "axioscloud.it",
+    "interpelloweb.it",
 ]
 MAX_LINKS = 6
 
@@ -170,7 +184,42 @@ def fill_links(post):
         post["links"] = []
 
 
+def clean(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\xad", "")).strip()
+
+
+def parse_interpelloweb(html_text, page_url, provinces):
+    """Tabella di interpelloweb.it: una riga <tr> per interpello aperto."""
+    posts = []
+    for row in re.findall(r"<tr>\s*<td>(.*?)</td>\s*</tr>", html_text, re.S):
+        head = re.search(r"<strong>(.*?)</strong>", row, re.S)
+        if not head:
+            continue
+        lines = [clean(x) for x in re.split(r"<br\s*/?>", head.group(1)) if clean(x)]
+        prov = re.search(r"\(([^()]+)\)\s*$", lines[0])
+        if provinces and not (prov and any(p in prov.group(1).upper() for p in provinces)):
+            continue
+        downloads = re.findall(r'<a [^>]*href="([^"]*cgw_id=[^"]*)"[^>]*>(.*?)</a>', row, re.S)
+        links = [{"url": html.unescape(u), "label": clean(t)[:80], "file": True, "trusted": True}
+                 for u, t in downloads]
+        for u in re.findall(r"<i>\s*(https?://[^<\s]+)\s*</i>", row):
+            links.append({"url": u, "label": f"Candidatura ({urllib.parse.urlparse(u).hostname})",
+                          "file": False, "trusted": is_trusted(u)})
+        ids = re.findall(r"cgw_id=(\d+)", row)
+        posts.append({
+            "id": f"interpelloweb:{ids[0]}" if ids else " – ".join(lines),
+            "title": " – ".join(lines[:2]),
+            "link": page_url,
+            "desc": clean(" ".join(re.findall(r"<p>(.*?)</p>", row, re.S)[1:2])),
+            "date": lines[0][:10],
+            "links": links[:MAX_LINKS],
+        })
+    return posts
+
+
 def get_posts(site):
+    if site.get("type") == "interpelloweb":
+        return parse_interpelloweb(fetch(site["page"]), site["page"], site.get("provinces"))
     try:
         return parse_feed(fetch(site["feed"]))
     except Exception as e:
