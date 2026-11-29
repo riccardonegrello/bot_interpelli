@@ -45,6 +45,25 @@ SITES = [
         "feed": "https://rovigo.istruzioneveneto.gov.it/category/5-interpelli/docenti-rovigo/feed/",
         "page": "https://rovigo.istruzioneveneto.gov.it/category/5-interpelli/docenti-rovigo/",
     },
+    # ATTENZIONE: Modena e Forlì-Cesena creano una categoria nuova ogni anno scolastico
+    # (…-2026-27). A settembre 2027 vanno aggiornati a "2027-28".
+    {
+        "name": "UST Modena",
+        "feed": "https://mo.istruzioneer.gov.it/category/interpelli-personale-docente-2026-27/feed/",
+        "page": "https://mo.istruzioneer.gov.it/category/interpelli-personale-docente-2026-27/",
+    },
+    {
+        "name": "UST Reggio Emilia",
+        "feed": "https://re.istruzioneer.gov.it/category/docenti/interpello/feed/",
+        "page": "https://re.istruzioneer.gov.it/category/docenti/interpello/",
+    },
+    {
+        "name": "UST Forlì-Cesena",
+        "feed": "https://fc.istruzioneer.gov.it/category/interpelli-a-s-2026-27/feed/",
+        "page": "https://fc.istruzioneer.gov.it/category/interpelli-a-s-2026-27/",
+    },
+    # Bologna: la categoria interpelli 2025-26 è ferma a maggio 2026 e per il 2026-27
+    # non ne esiste una nuova (l'ufficio non pubblica più gli interpelli docenti sul sito).
 ]
 
 # Classi di concorso che ti interessano.
