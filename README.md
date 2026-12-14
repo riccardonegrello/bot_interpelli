@@ -1,6 +1,6 @@
 # Bot interpelli Matematica / Fisica
 
-Controlla ogni 30 minuti gli interpelli pubblicati e ti avvisa su Telegram (e/o email)
+Controlla ogni 6 ore gli interpelli pubblicati e ti avvisa su Telegram (e/o email)
 quando esce qualcosa per **A020 Fisica, A026 Matematica, A027 Matematica e Fisica**.
 Gira gratis su GitHub Actions, quindi funziona anche col PC spento.
 

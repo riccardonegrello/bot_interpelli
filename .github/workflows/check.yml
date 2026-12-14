@@ -2,7 +2,7 @@ name: Controllo interpelli
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # ogni 30 minuti (orario UTC)
+    - cron: "0 */6 * * *"     # ogni 6 ore: 00, 06, 12, 18 UTC (01, 07, 13, 19 in Italia d'inverno)
   workflow_dispatch:          # permette di lanciarlo a mano dalla pagina Actions
 
 permissions:
